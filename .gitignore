@@ -1,0 +1,10 @@
+node_modules
+dist
+test-output
+*.log
+# downloaded sources: large, and not all licences allow sharing the originals
+assets
+data/osm*
+# old versions kept on this computer
+backups
+.env*

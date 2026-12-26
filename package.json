@@ -1,0 +1,38 @@
+{
+  "name": "andijan-drive",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --open",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "data:osm": "node scripts/fetch-osm.mjs",
+    "data:city": "node scripts/build-city.mjs",
+    "data:car": "node scripts/build-car.mjs",
+    "test:game": "node scripts/smoke-test.mjs",
+    "dev:phone": "vite --host",
+    "test:physics": "node --experimental-transform-types --no-warnings scripts/physics-test.mts",
+    "data:cars": "node scripts/cars/build.mjs",
+    "data:people": "node scripts/people/build.mjs"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "earcut": "^3.3.0",
+    "fast-xml-parser": "^5.12.2",
+    "meshoptimizer": "^1.3.0",
+    "puppeteer-core": "^26.3.0",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

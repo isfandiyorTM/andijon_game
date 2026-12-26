@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#14181c" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23f3c65b'/><path d='M5 19l4-7h13l5 7v5H5z' fill='%231a1509'/></svg>" />
+  <title>Andijon Drive</title>
+</head>
+<body>
+  <div id="view"></div>
+  <div id="hud">
+    <div id="nav"><button id="mini" data-tap="map" aria-label="Open the city map"><canvas id="map"></canvas><kbd>M</kbd></button><div id="where"><div id="place" hidden></div><div id="street" hidden></div></div><div id="hpRow" class="bar" title="Health"><div id="hp"></div></div></div>
+    <div id="purse"><div id="money"></div><div id="clock"></div><div id="stars" hidden></div></div>
+    <div id="goal" hidden><span id="goalText"></span><b id="goalRight"></b></div>
+    <div id="points"></div>
+    <div id="dash"><div class="row"><span id="speed">0</span><span id="unit">km/h</span><span id="gear">1</span></div><div id="rpmTrack"><div id="rpm"></div></div><div class="small"><div id="fuelRow"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h8v18H5zM14 9h2l1 2v6a1.6 1.6 0 0 0 3.2 0V8l-3-3-1 1 2 2v9a.4.4 0 0 1-.8 0v-6l-1.4-3H14z"/></svg><div class="bar"><div id="fuel"></div></div></div><div id="carRow"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 6.5l-3.2 3.2-2.5-2.5L17.5 4a5 5 0 0 0-6.6 6.2L3.6 17.5a2 2 0 0 0 2.9 2.9l7.3-7.3A5 5 0 0 0 20 6.5z"/></svg><div class="bar"><div id="carHp"></div></div></div></div></div>
+    <div id="toast" role="status"></div><div id="prompt" hidden></div><div id="sub" role="status"></div><div id="bigword" role="status"></div>
+    <div id="pads">
+      <button class="l car" data-hold="left" aria-label="Steer left">◀</button><button class="r car" data-hold="right" aria-label="Steer right">▶</button><button class="b car" data-hold="brake">Brake</button><button class="g car" data-hold="gas">Gas</button><button class="h car" data-hold="hand">Drift</button>
+      <div id="stick" class="foot"><div id="knob"></div></div><button class="g foot" data-hold="jump">Jump</button>
+      <button class="f" data-tap="enter">In / out</button><button class="e" data-tap="use">Use</button>
+      <div id="tops"><button data-tap="close">Menu</button><button data-tap="phone">Phone</button><button data-tap="camera" class="car">Camera</button><button data-tap="radio" class="car">Radio</button><button data-hold="horn" class="car">Horn</button><button data-tap="reset">Reset</button></div>
+    </div>
+  </div>
+  <div id="hurt"></div><div id="flash"></div>
+  <div id="photoHelp"><b>Photo mode</b> W A S D fly · Shift faster · mouse look · + − zoom · E save picture · K back</div>
+  <div id="menu" role="dialog" aria-modal="true" aria-labelledby="menuTitle" hidden><div id="menuBox"><header><div><h2 id="menuTitle"></h2><p id="menuSub"></p></div><button id="menuClose" aria-label="Back">✕</button></header><div id="menuHtml"></div><div id="menuList"></div></div></div>
+  <div id="big" role="dialog" aria-label="City map" hidden>
+    <canvas id="bigCanvas"></canvas>
+    <div id="bigTools"><button data-tap="in" aria-label="Zoom in">+</button><button data-tap="out" aria-label="Zoom out">−</button><button id="bigCar">Me</button><button id="bigClose" data-tap="map">Close</button></div>
+    <div id="bigHelp">Click to set a mark · drag to move · wheel to zoom · M to close</div>
+  </div>
+  <div id="fade"></div>
+  <div id="intro">
+    <h1>Andijon Drive</h1>
+    <p>Your white Nexia on the real streets of Andijan. Drive, work, race, and stay away from the police.</p>
+    <div id="load"><div id="track"><div id="bar"></div></div><div id="what">Loading</div></div>
+    <div id="garage" role="group" aria-label="Choose your car">
+      <button data-car="v3"><b>GLE v3</b><span>From your files, with the new back</span></button><button data-car="sketchfab"><b>Sketchfab</b><span>By sMoKi, repainted white</span></button>
+    </div>
+    <div id="garageNote" role="status"></div>
+    <button id="start" disabled>Loading</button>
+    <div id="keys"><span><b>W A S D</b>drive, walk</span><span><b>F</b>in and out of cars</span><span><b>E</b>use</span><span><b>Space</b>handbrake, jump</span><span><b>J</b>taxi work</span><span><b>P</b>phone</span><span><b>M</b>map</span><span><b>C</b>camera</span><span><b>Q</b>radio</span><span><b>G</b>change Nexia</span><span><b>Esc</b>menu, all keys</span></div>
+  </div>
+  <div id="credit">Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

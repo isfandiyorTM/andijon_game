@@ -1,0 +1,63 @@
+// Opens the built game in a real browser, plays it, and saves screenshots to test-output/. Usage: node scripts/smoke-test.mjs [desktop|mobile|story|places|cars]
+// story = plays all missions and a race quickly, without drawing; places = walks away from every hospital and police station, and out of houses; cars = sits in every car and measures its wheels
+import puppeteer from 'puppeteer-core';
+import { preview } from 'vite';
+import fs from 'node:fs';
+const mode = process.argv[2] || 'desktop', mobile = mode === 'mobile', port = { desktop: 4610, mobile: 4611, story: 4612, places: 4614, cars: 4615 }[mode] ?? 4613;
+fs.mkdirSync('test-output', { recursive: true });
+const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p));
+const server = await preview({ preview: { port, strictPort: true, open: false }, logLevel: 'error' });
+const browser = await puppeteer.launch({ executablePath: exe, headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--force_high_performance_gpu', '--autoplay-policy=no-user-gesture-required'] });
+const errors = []; let bad = 0; const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const check = (n, ok, info = '') => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${n} ${info}`); };
+try {
+  const page = await browser.newPage(); await page.setViewport(mobile ? { width: 844, height: 390, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { width: 1600, height: 900 });
+  page.on('pageerror', (e) => errors.push('pageerror ' + e.message)); page.on('console', (m) => { if (m.type() === 'error' || (m.type() === 'warn' && /THREE|shader/i.test(m.text()))) errors.push(m.type() + ' ' + m.text().slice(0, 400)); });
+  const t0 = Date.now(); await page.goto(`http://localhost:${port}/${mobile ? '?touch' : mode === 'story' || mode === 'places' || mode === 'cars' ? '?q=low' : ''}`); await page.waitForFunction('window.game || document.body.classList.contains("failed")', { timeout: 60000 });
+  check('game starts', await page.evaluate('!!window.game'), `${((Date.now() - t0) / 1000).toFixed(1)} s ${await page.evaluate('document.getElementById("what").textContent')}`);
+  const shot = (n) => page.screenshot({ path: `test-output/${mode}-${n}.jpg`, type: 'jpeg', quality: 85 }), js = (f, ...a) => page.evaluate(f, ...a);
+  const st = () => js(() => { const g = window.game; return { x: g.me.x, z: g.me.z, kmh: g.me.kmh, fps: Math.round(g.fps), calls: g.renderer.info.render.calls, tris: g.renderer.info.render.triangles, cars: g.traffic.cars.length, people: g.people.all.length, tiles: g.city.tiles.size }; });
+  if (mode === 'story') {
+    const out = await js(async () => {
+      const g = window.game, out = []; g.renderer.setAnimationLoop(null); document.getElementById('start').click(); let now = performance.now(); const tick = () => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); }), D = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), key = (t) => dispatchEvent(new KeyboardEvent(t, { code: 'KeyH', key: 'h' }));
+      const fast = async (s, stop, each) => { const t0 = performance.now(); let n = 0; for (let t = 0; t < s; t += 1 / 60) { now += 1000 / 60; g.city.stream(g.me, 1); g.simulate(1 / 60, now); each?.(t); if (++n % 4 === 0) await tick(); if (stop?.()) return t; if (performance.now() - t0 > 45000) return -1; } return -1; };
+      const put = (x, z) => { const c = g.car, n = g.city.nearest(x, z, 4, true); if (c) c.vehicle.place(x, z, n.dx, n.dz); else g.foot.appear(x, z, 0); g.me.x = x; g.me.z = z; };
+      const solid = (on) => { const b = g.car?.vehicle.body; if (b) for (let i = 0; i < b.numColliders(); i++) b.collider(i).setSensor(!on); }; // following means jumping behind a car every second: that must not throw other cars about
+      for (let i = 0; i < 9; i++) {
+        const sp = g.missions.spots[i]; g.police.clear(); g.save.health = 1; if (g.car !== g.mine) { if (g.car) g.leaveCar(true); } if (!g.car) { g.bring(g.save.current); g.sit(g.mine); } g.repair(g.car); g.car.state.fuel = 1; await g.city.preload(sp.at, 200, () => {}); put(sp.at.x, sp.at.z); await fast(1); g.act('use'); const began = !!g.missions.run; let last = '', lt = 0;
+        const t = await fast(700, () => !g.missions.run, (t) => { const q = g.missions.run; if (!q) return; if (q.text !== last) { last = q.text; lt = t; } if (q.text.startsWith('Hoot')) key('keydown'); const take = /^(Find|Take the black)/.test(q.text); if (!take && q.target?.r && t - lt > 0.7 && D(q.target, g.me) > q.target.r - 2 && !g.hold) { put(q.target.x, q.target.z); lt = t - 0.4; } if (take && t - lt > 2 && g.car === g.mine) { const n = q.cars[0]; g.leaveCar(false); g.foot.appear(n.x - Math.sin(n.yaw) * 1.6, n.z - Math.cos(n.yaw) * 1.6, 0); g.enter(); lt = t; } if (/^Follow/.test(q.text) && q.target && t % 1 < 0.017) { const c = q.cars[0], a = c?.yaw ?? 0; solid(false); put(q.target.x - Math.cos(a) * 25, q.target.z + Math.sin(a) * 25); } if (/^Lose/.test(q.text) && t - lt > 3) g.police.clear(); });
+        solid(true); key('keyup'); await fast(0.2); out.push([`mission ${i + 1} ${sp.m.title}`, began && g.save.done.includes(sp.m.id), `${t.toFixed(0)} s, ${last}`]); if (g.missions.run) g.missions.cancel(); if (!g.save.done.includes(sp.m.id)) g.save.done.push(sp.m.id); await fast(0.3);
+      }
+      return out;
+    }); for (const [n, ok, i] of out) check(n, ok, i);
+  } else if (mode === 'cars') {
+    const out = await js(async () => {
+      const g = window.game, out = []; g.renderer.setAnimationLoop(null); document.getElementById('start').click(); const ids = [...g.fleet.kinds.keys()].map((i) => g.traffic.make(i, g.me.x + 60, g.me.z + 60, 0, 'parked').info.id); for (const id of ['v3', 'sketchfab', ...ids]) {
+        const ok = await g.setCar(id), c = g.car, i = c.info, bad = []; c.draw(1, 0, false, true); for (const [k, w] of c.model.wheels.entries()) { let lo = 1e9, hi = -1e9, x0 = 1e9, x1 = -1e9; for (const m of w.children) { const p = m.geometry.attributes.position; for (let q = 0; q < p.count; q++) { lo = Math.min(lo, p.getY(q)); hi = Math.max(hi, p.getY(q)); x0 = Math.min(x0, p.getX(q)); x1 = Math.max(x1, p.getX(q)); } } const h = (hi - lo) / 2, l = (x1 - x0) / 2, e = k < 2 ? i.xf : i.xr; if (Math.abs(h - i.r) > 0.02 || Math.abs(l - i.r) > 0.02 || Math.abs(hi + lo) > 0.06 || Math.abs(w.position.x - e) > 0.02) bad.push(`wheel ${k}: ${h.toFixed(2)} m, should be ${i.r}`); } const wb = i.xf - i.xr; if (wb < 1.8 || wb < i.L * 0.54) bad.push(`axles ${wb.toFixed(2)} m apart`);
+        out.push([`wheels of ${i.name}`, ok && c.info.id === id && !bad.length, bad.join(', ')]);
+      } return out;
+    }); for (const [n, ok, i] of out) check(n, ok, i);
+  } else if (mode === 'places') {
+    const out = await js(async () => {
+      const g = window.game, f = g.foot, out = [], wait = (ms) => new Promise((r) => setTimeout(r, ms)); g.renderer.setAnimationLoop(null); document.getElementById('start').click(); let now = performance.now(); const run = (s) => { for (let t = 0; t < s; t += 1 / 60) g.simulate(1 / 60, (now += 1000 / 60)); }; g.traffic.density = g.people.density = 0; g.leaveCar(false);
+      const load = async (s) => { g.me.x = s.x; g.me.z = s.z; await g.city.preload(s, 120, () => {}); g.city.stream(s, 1); }, bad = [], l = g.shops.list.filter((s) => s.type === 'hospital' || s.type === 'police');
+      for (const s of l) { await load(s); let far = 0; if (!g.city.inside(s.x, s.z)) for (let k = 0; k < 8 && far < 2.5; k++) { f.appear(s.x, s.z, 0); const a = (k * Math.PI) / 4; for (let t = 0; t < 1.6; t += 1 / 60) { f.update(1 / 60, { x: 0, y: 1, run: false, jump: false }, a, 99); g.world.step(); } far = Math.hypot(f.x - s.x, f.z - s.z); } if (far < 2.5) bad.push(s.name); }
+      out.push([`can walk away from all ${l.length} hospitals and police stations`, l.length > 20 && !bad.length, bad.join(', ')]);
+      let n = 0, ok = 0; for (const t of g.city.tiles.values()) for (const q of t.data.rings) { const x = (q[0] + q[4]) / 2, z = (q[1] + q[5]) / 2; if (n >= 25 || Math.hypot(x - g.me.x, z - g.me.z) > 200 || !g.city.inside(x, z)) continue; n++; f.appear(x, z, 0); run(0.7); if (!g.city.inside(f.x, f.z)) ok++; } out.push(['nobody stays shut in a house', n > 10 && ok === n, `${ok} of ${n}`]);
+      for (const [t, go] of [['hospital', () => g.hurt(2, 'test')], ['police', () => g.busted()]]) { const s = g.shops.list.filter((q) => q.type === t)[3]; await load({ x: s.x + 40, z: s.z }); f.appear(s.x + 40, s.z, 0); run(0.7); go(); for (let i = 0; i < 100 && g.busy; i++) await wait(100); run(1); out.push([`comes back at a ${t}`, !g.busy && !g.city.inside(f.x, f.z) && g.shops.list.some((q) => q.type === t && Math.hypot(q.x - f.x, q.z - f.z) < 4) && !document.getElementById('fade').classList.contains('go'), `health ${g.save.health}`]); }
+      return out;
+    }); for (const [n, ok, i] of out) check(n, ok, i);
+  } else {
+    console.log('load steps', await js(() => performance.getEntriesByType('mark').map((m) => (m.startTime / 1000).toFixed(1) + 's ' + m.name).join(' | '))); await wait(700); await shot('1-title');
+    for (const id of ['sketchfab', 'v3']) { await page.click(`[data-car=${id}]`); const ok = await page.waitForFunction((i) => window.game.mine.info.id === i, { timeout: 15000 }, id).then(() => true, () => false); await wait(500); await shot(`car-${id}`); check(`title page shows ${id}`, ok); }
+    await page.click('#start'); await wait(700); const a = await st(); await shot('2-start'); const hold = (n, on) => js((n, on) => document.querySelector(`[data-hold=${n}]`).dispatchEvent(new PointerEvent(on ? 'pointerdown' : 'pointerup', { pointerId: 1, bubbles: true })), n, on).catch(() => {}); const gas = (on) => (mobile ? hold('gas', on) : on ? page.keyboard.down('KeyW') : page.keyboard.up('KeyW'));
+    await gas(true); await wait(4000); const b = await st(); await shot('3-driving'); check('drives forward', Math.hypot(b.x - a.x, b.z - a.z) > 12, JSON.stringify(b)); check('streets are alive', b.cars > 15 && b.people > 3);
+    if (mobile) await page.tap('#mini'); else await page.keyboard.press('KeyM'); await wait(400); const p1 = await st(); await shot('map'); await wait(400); const p2 = await st(); check('map opens and pauses the game', (await js('game.map.open')) && p1.x === p2.x && p1.z === p2.z); if (mobile) await page.tap('#bigClose'); else await page.keyboard.press('KeyM'); await wait(500); check('map closes', !(await js('game.map.open')));
+    const c1 = await st(); await js('game.act("car")'); const ok = await page.waitForFunction("game.car && game.car.info.id === 'sketchfab'", { timeout: 15000 }).then(() => true, () => false), c2 = await st(); check('other Nexia while driving', ok && Math.hypot(c2.x - c1.x, c2.z - c1.z) < 40, `${c1.kmh.toFixed(0)} -> ${c2.kmh.toFixed(0)} km/h`); await gas(false);
+    await js('game.car.vehicle.body.setLinvel({x:0,y:0,z:0},true)'); await wait(300); await js('game.act("enter")'); await wait(1500); await shot('4-on-foot'); const f1 = await js('[game.foot.active,game.foot.x,game.foot.z]'); check('gets out', f1[0]); await js('game.act("enter")'); check('gets in again', await page.waitForFunction('!!game.car', { timeout: 6000 }).then(() => true, () => false));
+    await js('game.act("phone")'); await wait(300); await shot('5-phone'); check('phone opens', await js('game.menu.open')); await js('game.menu.close()'); await js('game.act("close")'); check('pause opens', await js('game.menu.open')); await js('game.menu.close()');
+    await js("game.setTime('night'); game.sky.setWeather('rain', true)"); await wait(1500); await shot('6-night-rain'); check('lights are on at night', await js('game.car.lights')); console.log('night', JSON.stringify(await st()));
+    await js("game.setTime('day'); game.sky.setWeather('clear', true); game.police.crime(3, 'test')"); await wait(6000); await shot('7-police'); check('police come', await js('game.police.units.length > 0')); await js('game.police.clear()'); check('saving works', await js("game.store() && JSON.parse(localStorage.getItem('andijon-drive-1')).stats.km > 0")); await page.reload(); await page.waitForFunction('window.game', { timeout: 60000 }); check('the saved game comes back', await js("game.save.stats.km > 0 && document.getElementById('start').textContent.length > 0"));
+  }
+} catch (e) { bad++; console.log('FAIL', e.message); } finally { await browser.close(); await server.close(); }
+check('no browser errors', errors.length === 0, [...new Set(errors)].slice(0, 6).join('\n     ')); console.log(bad ? `${bad} FAILED` : 'all passed'); process.exit(bad ? 1 : 0);
