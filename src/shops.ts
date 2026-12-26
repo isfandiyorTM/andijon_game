@@ -3,8 +3,7 @@ import type { Game } from './game';
 import { MEN } from './figure';
 import { COLOR } from './icons';
 import { som } from './hud';
-import { newCar } from './save';
-import { carInfo, CARS, FLEET, PAINTS } from './specs';
+import { PAINTS } from './specs';
 import type { Item } from './menu';
 
 export interface Shop { type: string; name: string; x: number; z: number; px: number; pz: number }
@@ -12,7 +11,7 @@ const NAME: Record<string, string> = { fuel: 'Filling station', repair: 'Repair 
 const DRIVE_IN = new Set(['fuel', 'repair', 'cars', 'home']), USE = new Set(['fuel', 'repair', 'food', 'shop', 'hotel', 'clothes', 'hospital', 'police', 'cars', 'home']);
 /** Real shops, filling stations and offices of Andijan that can be used in the game. */
 export class Shops {
-  readonly list: Shop[] = []; readonly sights: { name: string; x: number; z: number }[] = []; private rings: T.InstancedMesh; private near: Shop | null = null; private t = 0; private home: Shop;
+  readonly list: Shop[] = []; readonly sights: { name: string; x: number; z: number }[] = []; private rings: T.InstancedMesh; private near: Shop | null = null; private t = 0; readonly home: Shop;
   constructor(private g: Game) {
     const c = g.city; for (const p of c.pois) {
       if (p.type === 'sight' || p.type === 'mosque') { if (p.name) this.sights.push(p); continue; } if (p.door) this.list.push({ type: p.type, name: p.name || NAME[p.type], x: p.door.x, z: p.door.z, px: p.x, pz: p.z });
@@ -37,7 +36,7 @@ export class Shops {
     if (s.type === 'clothes') { menu.show({ title: s.name, sub: 'Clothes: 120 000 soʻm each', items: MEN.map((id, i) => ({ text: ['White shirt', 'Suit', 'Jacket', 'Sport', 'Everyday', 'Office', 'Young', 'Summer', 'Dark', 'White and doʻppi', 'Street'][i] ?? id, right: g.save.outfit === id ? 'You wear this' : som(120_000), off: g.save.outfit === id || has(120_000), stay: true, act: () => { this.buy(120_000, () => { g.save.outfit = id; g.foot.wear(id); }); } })) }); return true; }
     if (s.type === 'hospital') { const p = Math.round((1 - g.save.health) * 200_000); if (g.save.health > 0.99) g.hud.toast('You are healthy'); else this.buy(Math.min(p, g.save.money), () => { g.save.health = 1; g.hud.toast(`Healthy again: ${som(p)}`); }); return true; }
     if (s.type === 'police') { const f = Math.max(1, g.police.stars) * 500_000; if (!g.police.stars) g.hud.toast('You have no fines'); else this.buy(f, () => { g.police.clear(); g.hud.toast(`Fine paid: ${som(f)}`); }); return true; }
-    if (s.type === 'hotel' || s.type === 'home') { const p = s.type === 'hotel' ? 90_000 : 0; menu.show({ title: s.name, sub: s.type === 'home' ? 'Sleep, save, and take one of your cars' : 'Sleep and save', items: [...[7, 12, 18, 22].map((h) => ({ text: `Sleep until ${h}:00`, right: p ? som(p) : '', off: has(p), act: () => this.buy(p, () => { g.sky.setClock(h); g.sky.setWeather(Math.random() < 0.7 ? 'clear' : 'clouds', true); g.save.health = 1; g.fade(); g.store(); g.hud.toast('Good morning! Saved'); }) })), ...(s.type === 'home' ? g.save.cars.map((c, i) => ({ text: carInfo(c.id).name, note: `Damage ${Math.round(c.damage * 100)}%, fuel ${Math.round(c.fuel * 100)}%`, right: g.save.current === i && g.mine ? 'Outside' : 'Take it', act: () => g.bring(i) })) : [])] }); return true; }
+    if (s.type === 'hotel' || s.type === 'home') { const p = s.type === 'hotel' ? 90_000 : 0; menu.show({ title: s.name, sub: s.type === 'home' ? 'Your garage, sleep and save' : 'Sleep and save', items: [...(s.type === 'home' ? [{ text: 'Garage: choose a car', note: 'All your cars, repaired and full of petrol', act: () => void g.toGarage() }] : []), ...[7, 12, 18, 22].map((h) => ({ text: `Sleep until ${h}:00`, right: p ? som(p) : '', off: has(p), act: () => this.buy(p, () => { g.sky.setClock(h); g.sky.setWeather(Math.random() < 0.7 ? 'clear' : 'clouds', true); g.save.health = 1; g.fade(); g.store(); g.hud.toast('Good morning! Saved'); }) }))] }); return true; }
     if (s.type === 'cars') { this.dealer(); return true; } return false;
   }
   /** repair, colour and upgrades */
@@ -47,9 +46,7 @@ export class Shops {
     g.menu.show({ title: 'Repair and tuning', sub: own ? c.info.name : `${c.info.name} (not yours: only repair, colour and tint)`, items: () => [{ text: 'Repair everything', right: s.damage > 0.005 || c.dead ? som(fix) : 'No damage', off: s.damage <= 0.005 || g.save.money < fix, act: () => { this.buy(fix, () => { g.repair(c); g.hud.toast('Like new'); }); } }, { text: 'Respray', right: som(700_000), stay: true, note: c.info.paint ? undefined : 'This car cannot be painted', off: !c.info.paint, act: paints }, { text: 'Darker windows', right: s.tint >= 0.95 ? 'Black' : som(300_000), off: s.tint >= 0.95 || g.save.money < 300_000, stay: true, act: () => { this.buy(300_000, () => { s.tint = Math.min(1, s.tint + 0.28); c.apply(); }); } }, { text: 'Clear windows', right: som(100_000), off: s.tint <= 0.02 || g.save.money < 100_000, stay: true, act: () => { this.buy(100_000, () => { s.tint = 0; c.apply(); }); } }, up('Engine', '+28% power', 'engine', [3_500_000, 8_000_000, 16_000_000]), up('Brakes', '+14% braking', 'brakes', [1_200_000, 3_000_000, 6_000_000]), up('Tyres', '+7% grip', 'tyres', [1_000_000, 2_600_000, 5_500_000])] });
   }
   private dealer() {
-    const g = this.g, car = g.car, sell = (i: number) => Math.round(carInfo(g.save.cars[i].id).price * 0.55 * (1 - g.save.cars[i].damage * 0.5)) * 1_000_000; const items = (): Item[] => { const l: Item[] = []; if (car && !car.mine && !car.police) { const p = Math.max(1, Math.round(car.info.price * 0.09 * (1 - car.state.damage * 0.7) * 10) / 10) * 1_000_000; l.push({ text: `Sell this ${car.info.name}`, note: 'No questions asked', right: `+ ${som(p)}`, act: () => { g.leaveCar(true); g.earn(p); g.hud.toast(`Sold for ${som(p)}`); g.sound.coin(); } }); }
-      l.push({ text: 'Buy a car', head: true }); for (const c of [...FLEET].sort((a, b) => a.price - b.price)) { const have = g.save.cars.some((q) => q.id === c.id), p = c.price * 1_000_000; l.push({ text: c.name, note: `${c.hp} hp, ${c.top} km/h, ${c.drive === 'r' ? 'rear' : 'front'}-wheel drive`, right: have ? 'Yours' : som(p), off: have || g.save.money < p, act: () => { this.buy(p, () => { g.give(c.id); g.bring(g.save.cars.length - 1); g.hud.big(c.name, 'Yours! Your other cars wait at home', '#4cd97b'); }); } }); }
-      const mine = g.save.cars.map((c, i) => ({ c, i })).filter(({ c }) => carInfo(c.id).price > 0); if (mine.length) { l.push({ text: 'Sell your cars', head: true }); for (const { c, i } of mine) l.push({ text: carInfo(c.id).name, right: `+ ${som(sell(i))}`, act: () => { const p = sell(i); g.sellCar(i); g.earn(p); } }); } return l; }; g.menu.show({ title: 'Car dealer', sub: som(g.save.money), items });
+    const g = this.g, car = g.car; const items = (): Item[] => { const l: Item[] = []; if (car && !car.mine && !car.police) { const p = Math.max(1, Math.round(car.info.price * 0.09 * (1 - car.state.damage * 0.7) * 10) / 10) * 1_000_000; l.push({ text: `Sell this ${car.info.name}`, note: 'No questions asked', right: `+ ${som(p)}`, act: () => { g.leaveCar(true); g.earn(p); g.hud.toast(`Sold for ${som(p)}`); g.sound.coin(); } }); }
+      else l.push({ text: 'I buy any car', note: 'Bring one that is not from your garage', off: true, act: () => {} }); l.push({ text: 'My garage: choose a car', note: 'All your cars stand there', act: () => void g.toGarage() }); return l; }; g.menu.show({ title: 'Car dealer', sub: som(g.save.money), items });
   }
 }
-export const allCars = () => CARS; export { newCar };

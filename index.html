@@ -4,7 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
   <meta name="theme-color" content="#14181c" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23f3c65b'/><path d='M5 19l4-7h13l5 7v5H5z' fill='%231a1509'/></svg>" />
+  <meta name="description" content="Drive your car through the real streets of Andijan." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Andijon Drive" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-180.png" />
+  <link rel="icon" type="image/png" href="./icons/192.png" />
   <title>Andijon Drive</title>
 </head>
 <body>
@@ -33,16 +40,14 @@
   </div>
   <div id="fade"></div>
   <div id="intro">
-    <h1>Andijon Drive</h1>
-    <p>Your white Nexia on the real streets of Andijan. Drive, work, race, and stay away from the police.</p>
-    <div id="load"><div id="track"><div id="bar"></div></div><div id="what">Loading</div></div>
-    <div id="garage" role="group" aria-label="Choose your car">
-      <button data-car="v3"><b>GLE v3</b><span>From your files, with the new back</span></button><button data-car="sketchfab"><b>Sketchfab</b><span>By sMoKi, repainted white</span></button>
+    <header><h1>Andijon Drive</h1><div id="gTools"><button id="full" aria-pressed="false" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button><button id="get"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Download</span></button></div></header>
+    <div id="gBox">
+      <div id="gInfo"><h2 id="gName"></h2><div id="gFacts"></div><div id="garageNote" role="status"></div></div>
+      <div id="gGo"><div id="load"><div id="track"><div id="bar"></div></div><div id="what">Loading</div></div><button id="start" disabled>Drive</button></div>
+      <div id="gPick"><button id="gPrev" aria-label="Car before">‹</button><div id="garage" role="group" aria-label="Choose your car"></div><button id="gNext" aria-label="Next car">›</button></div>
     </div>
-    <div id="garageNote" role="status"></div>
-    <button id="start" disabled>Loading</button>
-    <div id="keys"><span><b>W A S D</b>drive, walk</span><span><b>F</b>in and out of cars</span><span><b>E</b>use</span><span><b>Space</b>handbrake, jump</span><span><b>J</b>taxi work</span><span><b>P</b>phone</span><span><b>M</b>map</span><span><b>C</b>camera</span><span><b>Q</b>radio</span><span><b>G</b>change Nexia</span><span><b>Esc</b>menu, all keys</span></div>
   </div>
+  <div id="getBox" role="dialog" aria-modal="true" aria-labelledby="getTitle" hidden><div><h2 id="getTitle">Download Andijon Drive</h2><div id="getText" role="status"></div><div id="getTrack"><div id="getBar"></div></div><div class="row"><button id="getNow">Install the app</button><button id="getSave">Save for playing without internet</button><button id="getClose">Close</button></div></div></div>
   <div id="credit">Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
   <script type="module" src="/src/main.ts"></script>
 </body>

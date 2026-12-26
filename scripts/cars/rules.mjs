@@ -17,6 +17,7 @@ export const RULES = {
   malibu2: [[/^CarPaint1|CP_Sensor/, 'paint'], [/^windows|Glass_line/, 'glass'], [/^glass_L/, 'head'], [/red_glass|Red_Plas/, 'tail'], [/orange/, 'orange'], [/^Tire/, 'tire'], [/aluminium/, 'rim'], [/^Chrome|^CHR/, 'chrome'], [/^gold/i, 'gold'], [/blackpaint/, 'gloss'], [/Plastic_D|palstic/, 'black']],
   tracker: [[/^CarPaint|Car_P_Normal/, 'paint'], [/indows|Roof_glass/, 'glass'], [/Light_Glass1|EXT_L_Glass/, 'head'], [/Red_glass/, 'tail'], [/^Tire/, 'tire'], [/RimChrome/, 'rim'], [/Chrome|mirrors/, 'chrome'], [/EXT_Plastic1|Chassis/, 'black'], [/Black_Metal|Rim_C2/, 'gloss']],
   equinox: [[/^paint-glossy_primary/, 'paint'], [/tinted_windows/, 'glass'], [/clear_headlights/, 'head'], [/colored_red/, 'tail'], [/colored_orange/, 'orange'], [/^tread/, 'tire'], [/rim_primary/, 'rim'], [/^chrome|mirror/, 'chrome'], [/gold/, 'gold'], [/plastic-matte/, 'black']],
+  g63: [[/^bodypaint/, 'paint'], [/glass_tint|^G-class_glass$/, 'glass'], [/glass\.004|lightled|^light1/, 'head'], [/taillight/, 'tail'], [/^Scene_-_Root|sparetire/, 'tire'], [/^AMG_wheels_color/, 'gloss'], [/wheels_second/, 'rim'], [/AMG_silver|exhausts|hood_logo|side_logo/, 'chrome'], [/^window_plastic|^G-class_black|underbody|door_handles|^wiper/, 'black'], [/^black2/, 'orange']],
   equinoxlow: [],
 };
 // [linear r,g,b, roughness, metalness, light code (0 none, 1 head, 2 tail, 3 indicator), paint 0/1]

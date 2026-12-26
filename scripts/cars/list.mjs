@@ -18,5 +18,6 @@ export const CARS = {
   malibu2: { file: '2019_chevrolet_malibu_ls_sedan.glb', name: 'Malibu 2', f: '+z', L: 4.933, wb: 2.829, r: 0.345, credit: ['2019 Chevrolet Malibu LS Sedan', 'Ddiaz Design', 'CC BY-NC-SA 4.0', sk + '2019-chevrolet-malibu-ls-sedan-c689df3e4b6a4df1b0b409309d00a728'] },
   tracker: { file: '2022_chevrolet_tracker_rs_335t.glb', name: 'Tracker', f: '+z', L: 4.27, wb: 2.57, r: 0.335, credit: ['2022 Chevrolet Tracker RS 335T', 'Ddiaz Design', 'CC BY-NC-SA 4.0', sk + '2022-chevrolet-tracker-rs-335t-43e7378889b34e9cabf23e6f386d4b87'] },
   equinox: { file: 'chevrolet_equinox_rs.glb', name: 'Equinox', f: '+z', L: 4.652, wb: 2.725, r: 0.36, credit: ['Chevrolet Equinox RS', 'ItsDiyor', 'CC BY 4.0', sk + 'chevrolet-equinox-rs-5ce0949b13264256a96c912e393a41de'] },
+  g63: { file: 'mercedes-benz_g63_amg_w464.glb', name: 'Mercedes G63', f: '+z', L: 4.87, wb: 2.89, r: 0.4, inner: 0.6, credit: ['Mercedes-Benz G63 AMG (W464)', 'ceron_alex', 'CC BY-NC 4.0', sk + 'mercedes-benz-g63-amg-w464-3b25ec59233a4a82a6732b0a1419e553'] },
   equinoxlow: { file: 'chevrolet_equinox_2020_low-poly.glb', name: 'Equinox 2020', f: '+z', L: 4.652, wb: 2.725, r: 0.36, credit: ['Chevrolet Equinox 2020 Low-poly', 'Q.SARDOR', 'CC BY 4.0', sk + 'chevrolet-equinox-2020-low-poly-ce15ce4fb4e8492fba41e148c9c1ddce'] },
 };

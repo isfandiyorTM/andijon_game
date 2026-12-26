@@ -26,6 +26,7 @@ export const FLEET: CarInfo[] = [
   car('tracker', 'Tracker', [4.27, 1.787, 1.631, 0.325, 1.254, -1.344, 0.786], [-0.145, 1.288, -0.36], 1250, 132, 185, 240, 5, ['2022 Chevrolet Tracker RS 335T', 'Ddiaz Design', NC, sk + '2022-chevrolet-tracker-rs-335t-43e7378889b34e9cabf23e6f386d4b87']),
   car('equinox', 'Equinox', [4.652, 1.853, 1.707, 0.375, 1.362, -1.348, 0.732], [-0.093, 1.349, -0.36], 1570, 170, 195, 370, 3, ['Chevrolet Equinox RS', 'ItsDiyor', BY, sk + 'chevrolet-equinox-rs-5ce0949b13264256a96c912e393a41de']),
   car('equinoxlow', 'Equinox 2020', [4.652, 2.028, 1.75, 0.365, 1.36, -1.356, 0.731], [-0.098, 1.383, -0.36], 1570, 170, 195, 340, 1, ['Chevrolet Equinox 2020 Low-poly', 'Q.SARDOR', BY, sk + 'chevrolet-equinox-2020-low-poly-ce15ce4fb4e8492fba41e148c9c1ddce'], { paint: false }),
+  car('g63', 'Mercedes G63', [4.87, 1.937, 1.997, 0.432, 1.533, -1.356, 0.802], [-0.012, 1.578, -0.36], 2560, 585, 220, 3400, 1, ['Mercedes-Benz G63 AMG (W464)', 'ceron_alex', 'CC BY-NC 4.0', sk + 'mercedes-benz-g63-amg-w464-3b25ec59233a4a82a6732b0a1419e553'], { drive: 'r' }),
 ];
 /** the owner's Nexia, in two models */
 export const NEXIAS: CarInfo[] = [

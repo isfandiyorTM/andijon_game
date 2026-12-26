@@ -1,18 +1,20 @@
 {
   "name": "andijan-drive",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
+    "start": "npm run build && vite preview",
     "dev": "vite --open",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "data:osm": "node scripts/fetch-osm.mjs",
     "data:city": "node scripts/build-city.mjs",
+    "data:icons": "node scripts/icons.mjs",
     "data:car": "node scripts/build-car.mjs",
     "test:game": "node scripts/smoke-test.mjs",
-    "dev:phone": "vite --host",
+    "start:phone": "npm run build && vite preview --host",
     "test:physics": "node --experimental-transform-types --no-warnings scripts/physics-test.mts",
     "data:cars": "node scripts/cars/build.mjs",
     "data:people": "node scripts/people/build.mjs"

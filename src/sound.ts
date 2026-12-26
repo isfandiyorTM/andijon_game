@@ -49,6 +49,7 @@ export class Sound {
   bad() { this.tone(220, 0.4, 0.14, 'sawtooth', 0, 110); }
   win() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, i === 3 ? 0.8 : 0.22, 0.12, 'triangle', i * 0.13)); }
   start321(go: boolean) { this.tone(go ? 880 : 440, go ? 0.7 : 0.25, 0.16, 'square'); }
+  roller() { this.burst('bandpass', 420, 1.5, 0.22, 1.5, this.master, 900); for (let i = 0; i < 14; i++) this.tone(150 + (i % 3) * 40, 0.05, 0.03, 'square', i * 0.1); }
   starter() { for (let i = 0; i < 5; i++) this.burst('bandpass', 300, 3, 0.12, 0.08); this.tone(70, 0.5, 0.12, 'sawtooth', 0, 95); }
   private chirp(k: number) { const f = 2600 + Math.random() * 1800, n = 2 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) this.tone(f, 0.08, k, 'sine', i * 0.13, f * (0.8 + Math.random() * 0.5)); }
 }

@@ -72,6 +72,8 @@ export class CarModel {
     v.wheels.forEach((w, i) => { const o = this.wheels[i]; o.position.set(w.x, g.wheelR + g.lowered - v.sag(w.front ? 0 : 1) + w.comp, w.z); o.quaternion.copy(this.yaw.setFromAxisAngle(this.Y, w.front ? -v.steer : 0)).multiply(this.roll.setFromAxisAngle(this.Z, -(w.spin % (Math.PI * 2)))); });
     this.steering?.quaternion.setFromAxisAngle(this.axis, (this.axis.x > 0 ? 1 : -1) * v.steer * 9);
   }
+  /** stands still, for the garage */
+  stand(steer: number, spin: number) { if (!this.ready) return; const i = this.info; this.wheels.forEach((o, k) => { o.position.set(k < 2 ? i.xf : i.xr, i.r + i.low, i.z * (k % 2 ? -1 : 1)); o.quaternion.copy(this.yaw.setFromAxisAngle(this.Y, k < 2 ? -steer : 0)).multiply(this.roll.setFromAxisAngle(this.Z, -(spin % (Math.PI * 2)))); }); }
   dispose() { for (const m of this.mats.values()) m.dispose(); this.root.removeFromParent(); }
 }
 
